@@ -1,0 +1,590 @@
+/* Tab — a Bear Blog theme. Paste into Themes → Edit theme CSS. */
+
+@import 必须排在所有样式规则前。
+ * 保留原主题的页签、浅色／深色配色和文章小标题 #。
+ */
+
+@import url("https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.3.1/index.css");
+
+:root {
+  color-scheme: light;
+  --desk: #f8f8f8;
+  --sheet: #ffffff;
+  --ink: #191a19;
+  --muted: #5b605b;
+  --outline: #171817;
+  --control: #888d87;
+  --soft: #dedfdd;
+  --code: #eeeeec;
+  --selection: #dedfda;
+  --edge: clamp(1rem, 3.8vw, 2.75rem);
+  --sheet-width: 39rem;
+  --sans: "Noto Sans SC", "Noto Sans SC Variable", "Noto Sans CJK SC",
+    "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, "Sarasa Mono SC", monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --desk: #1b1d1b;
+    --sheet: #232523;
+    --ink: #eeefeb;
+    --muted: #b3b9b1;
+    --outline: #bfc4bd;
+    --control: #838a81;
+    --soft: #424642;
+    --code: #2b2f2b;
+    --selection: #485248;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  background-color: var(--desk);
+  scrollbar-gutter: stable both-edges;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font: 400 1rem/1.78 var(--sans);
+  font-kerning: normal;
+  line-break: strict;
+  overflow-wrap: break-word;
+  text-autospace: normal;
+  text-autospace: ideograph-alpha ideograph-numeric;
+}
+
+[hidden] { display: none !important; }
+::selection { color: var(--ink); background: var(--selection); }
+
+a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .17em;
+}
+
+a:hover { text-decoration-thickness: 2px; }
+:where(a, button, input, select, textarea, summary):focus-visible {
+  outline: 2px solid var(--outline);
+  outline-offset: 3px;
+}
+
+main > :first-child { margin-block-start: 0; }
+
+p { margin: 0 0 1.05em; text-wrap: pretty; }
+
+h1, h2, h3, h4 {
+  margin: 1.45em 0 .48em;
+  font-weight: 680;
+  line-height: 1.4;
+}
+main h1 { font-size: clamp(1.45rem, 3.4vw, 1.8rem); text-wrap: pretty; }
+main h2 { font-size: 1.29rem; }
+main h3 { font-size: 1.1rem; }
+main h4 { font-size: 1rem; }
+h1[id], h2[id], h3[id], h4[id] { scroll-margin-block-start: 1.2rem; }
+
+.post > main :is(h2, h3)::before {
+  content: "#";
+  content: "#" / "";
+  margin-inline-end: .42em;
+  color: var(--muted);
+  font-size: .88em;
+  font-weight: 400;
+}
+
+time {
+  color: var(--muted);
+  font-size: .79rem;
+  font-style: normal;
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+
+/* A shared tab strip and sheet on every route. */
+body > :is(header, main, footer) {
+  width: min(calc(100% - 2 * var(--edge)), var(--sheet-width));
+  margin-inline: auto;
+}
+
+body > header {
+  margin-block-start: clamp(2.7rem, 8.85vw, 7.1rem);
+  text-align: center;
+}
+
+body > header .title {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  margin-block-end: clamp(1.55rem, 4.1vw, 3.35rem);
+  text-decoration: none;
+}
+
+body > header .title h1 {
+  margin: 0;
+  font: 700 clamp(1.8rem, 4.3vw, 2.52rem)/1.22 var(--sans);
+  letter-spacing: -.028em;
+}
+
+body > header nav p {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.5rem), 1fr));
+  margin: 0;
+}
+
+body > header nav a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: clamp(46px, 5vw, 61px);
+  overflow-wrap: anywhere;
+  text-align: center;
+  border: 2px solid var(--tab-line, transparent);
+  border-block-end: 0;
+  background: var(--tab-sheet, transparent);
+  padding-inline: .2rem;
+  font-size: clamp(.86rem, 1.47vw, 1.06rem);
+  text-decoration: none;
+}
+
+body > header nav a:is(:hover, :focus-visible) { text-decoration: underline; }
+
+:where(
+  .home > header nav a[href="/"],
+  :is(.blog, .post) > header nav a:is([href="/blog"], [href="/blog/"]),
+  .moments-page > header nav a:is([href="/moments"], [href="/moments/"]),
+  :is(.links-page, .page:has(#friend-links)) > header nav a:is([href="/link-exchange"], [href="/link-exchange/"]),
+  body > header nav a[aria-current="page"]
+):any-link {
+  --tab-line: var(--outline);
+  --tab-sheet: var(--sheet);
+}
+
+body > header nav a::after {
+  position: absolute;
+  inset: auto 0 -2px;
+  block-size: 2px;
+  background: var(--tab-sheet, transparent);
+  pointer-events: none;
+  content: "";
+}
+
+/* Keep full tab outlines when a narrow navigation wraps. */
+@media (max-width: 36rem) {
+  body > header nav p:has(> a:nth-of-type(5)) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: .2rem;
+    margin-block-end: .25rem;
+  }
+
+  body > header nav p:has(> a:nth-of-type(5)) > a {
+    border-block-end: 2px solid var(--tab-line, transparent);
+  }
+
+  body > header nav p:has(> a:nth-of-type(5)) > a::after { display: none; }
+}
+
+body > main {
+  margin-block: 0;
+  padding: clamp(1.12rem, 3.2vw, 2.12rem);
+  border: 2px solid var(--outline);
+  background: var(--sheet);
+  min-width: 0;
+}
+
+.home > main {
+  font-size: .95rem;
+  line-height: 1.7;
+}
+
+/* Wait on the previous page until the next document can paint the same frame. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) { animation: none; }
+  ::view-transition-old(root) { opacity: 0; }
+}
+
+.home > main > p { margin-block-end: .65em; }
+.home > main > p:first-child { font-weight: 650; font-size: 1.05rem; }
+.home > main > hr { margin: 1.42rem 0 0; border: 0; }
+.home :is(#recent-posts, #random-posts) { margin: 1.4rem 0 .55rem; font-size: 1.05rem; }
+.home #all-posts-source { display: none; }
+
+.blog-posts { list-style: none; margin: 0; padding: 0; }
+.blog-posts > li > span > i { font-style: normal; }
+
+.home .blog-posts > li {
+  display: grid;
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 46px;
+  padding-block: .25rem .37rem;
+}
+
+.home .blog-posts > li > a { grid-row: 1; line-height: 1.5; }
+.home .blog-posts > li > span { grid-row: 2; line-height: 1.25; }
+.home .blog-posts > li > a:only-of-type::after { content: ""; position: absolute; inset: 0; }
+.home .blog-posts > li:focus-within { outline: 1px solid var(--control); outline-offset: 2px; }
+
+/* Titles and dates form a text index within the same sheet. */
+.blog > main > .blog-posts > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0 .9rem;
+  min-height: 46px;
+  padding-block: .57rem;
+}
+
+.blog > main > .blog-posts > li > a {
+  grid-area: 1 / 1;
+  font-size: .99rem;
+  font-weight: 610;
+  line-height: 1.48;
+  text-wrap: pretty;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.blog > main > .blog-posts > li > a:is(:hover, :focus-visible) { text-decoration: underline; }
+.blog > main > .blog-posts > li > span { grid-area: 1 / 2; text-align: end; }
+.blog > main > .blog-posts > li > div { grid-column: 1 / -1; }
+
+.tags { color: var(--muted); font-size: .82rem; line-height: 1.7; }
+.tags a { display: inline-block; margin: .06rem .48rem .15rem 0; padding-block: .25rem; }
+.post > main > .tags { margin-block-start: 1.75rem; }
+.blog > main > small:has(.tags) { display: block; margin-block: 1.55rem 0; }
+.blog .tags {
+  max-height: 18.5rem;
+  overflow: auto;
+  padding-inline-end: .45rem;
+  scrollbar-width: thin;
+}
+
+.moments-page .blog-posts > li { margin: 0 0 3.6rem; }
+.moments-page .blog-posts > li > span { display: block; line-height: 1.25; }
+.moments-page .blog-posts > li > a {
+  display: block;
+  margin-block: .35rem 1.1rem;
+  font-size: clamp(1.2rem, 3vw, 1.55rem);
+  font-weight: 680;
+  line-height: 1.42;
+  text-wrap: pretty;
+}
+
+main :is(img, video, svg, iframe) { max-width: 100%; }
+main :is(img, video) { height: auto; }
+figure { margin: 1.5rem 0; }
+p > img:only-child, p > a:only-child > img:only-child { display: block; }
+figcaption { color: var(--muted); font-size: .82rem; }
+
+hr { border: 0; border-block-start: 1px solid var(--soft); margin: 1.55rem 0; }
+blockquote { margin: 1.4rem 0; padding: .42rem .9rem; background: var(--sheet); }
+blockquote > :last-child { margin-block-end: 0; }
+
+pre, code, kbd, samp { font-family: var(--mono); text-autospace: no-autospace; }
+:not(pre) > code { background: var(--code); padding: .1em .26em; font-size: .89em; }
+pre {
+  margin: 1.25rem 0;
+  padding: .9rem 1rem;
+  background: var(--code);
+  font-size: .83rem;
+  line-height: 1.58;
+  overflow: auto;
+}
+
+summary { cursor: pointer; }
+main details.code-fold > summary { min-height: 44px; padding-inline-end: 48px; }
+main details.code-fold > button.code-copy-btn { top: 0; right: 0; min-width: 44px; }
+
+table {
+  display: block;
+  max-width: 100%;
+  overflow: auto;
+  border-collapse: collapse;
+  font-size: .9rem;
+}
+
+th, td { padding: .43rem .76rem; text-align: start; }
+th { border-block-end: 1px solid var(--soft); }
+
+:is(#searchInput, input[type="text"], input[type="search"], input[type="email"], select, textarea),
+button, input[type="submit"] {
+  max-width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--control);
+  border-radius: .19rem;
+  padding: .54rem .7rem;
+  background: var(--sheet);
+  color: var(--ink);
+  font: .96rem/1.4 var(--sans);
+}
+
+button, input[type="submit"] { cursor: pointer; }
+button:disabled { cursor: default; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+#searchInput { width: 100%; margin: 0 0 .8rem; }
+#archive-empty { color: var(--muted); font-size: .86rem; }
+
+#friend-links > p { margin-block: 0 1.02rem; }
+/* Outline for the native Like button. */
+.post #upvote-form .upvote-button {
+  --upvote-fill: #191a19;
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 74px;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink, #191a19);
+  font-family: inherit;
+  font-size: .79rem;
+  font-weight: 550;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: var(--selection, #dedfda);
+}
+
+@media (prefers-color-scheme: dark) {
+  .post #upvote-form .upvote-button {
+    --upvote-fill: #373d37;
+  }
+}
+
+.post #upvote-form .upvote-button::before {
+  content: "";
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  pointer-events: none;
+  border: 1px solid var(--outline, #171817);
+  border-color: color-mix(in srgb, var(--outline, #171817) 78%, var(--sheet, #fff));
+}
+
+.post #upvote-form .upvote-button > svg {
+  width: 19px;
+  height: 19px;
+  flex: none;
+  pointer-events: none;
+}
+
+.post #upvote-form .upvote-count {
+  display: none;
+}
+
+.post #upvote-form .upvote-button::after {
+  content: "Like";
+  pointer-events: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .post #upvote-form .upvote-button:hover:not(:disabled, .upvoted)::before {
+    background-color: var(--code, #eeeeec);
+    background-color: color-mix(in srgb, var(--sheet, #fff) 87%, var(--ink, #191a19));
+  }
+}
+
+.post #upvote-form .upvote-button:active:not(:disabled, .upvoted)::before {
+  background-color: var(--soft, #dedfdd);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .post #upvote-form .upvote-button {
+    transition: transform .15s ease-out;
+  }
+
+  .post #upvote-form .upvote-button::before {
+    transition: background-color .18s ease-out;
+  }
+
+  .post #upvote-form .upvote-button:active:not(:disabled, .upvoted) {
+    transform: scale(.96);
+    transition-duration: 0s;
+  }
+
+  .post #upvote-form .upvote-button:active:not(:disabled, .upvoted)::before {
+    transition-duration: 0s;
+  }
+}
+
+.post #upvote-form .upvote-button:focus-visible {
+  outline: 2px solid var(--outline, #171817);
+  outline-offset: 2px;
+}
+
+.post #upvote-form .upvote-button:is(:disabled, .upvoted) {
+  /* Bear sets the voted color inline. */
+  color: #fff !important;
+  cursor: default;
+  opacity: 1;
+}
+
+.post #upvote-form .upvote-button:is(:disabled, .upvoted)::before {
+  background: var(--upvote-fill);
+}
+
+.post #upvote-form .upvote-button:is(:disabled, .upvoted) > svg {
+  display: none;
+}
+
+.post #upvote-form .upvote-button:is(:disabled, .upvoted)::after {
+  content: "✓ Liked";
+}
+
+footer {
+  margin-block: 2.75rem 1.8rem;
+  text-align: center;
+  color: var(--muted);
+  font: .79rem/1.65 var(--sans);
+}
+footer #footer-directive > div { color: inherit !important; font: inherit !important; text-align: inherit !important; }
+body > footer > span:last-child:not(#footer-directive):has(> a:is([href="https://bearblog.dev"], [href="https://bearblog.dev/"])) { display: block; margin-block-start: .38rem; }
+
+@media (max-width: 36rem) {
+  .blog > main > .blog-posts > li { grid-template-columns: minmax(0, 1fr); padding-block: .5rem; gap: .14rem; min-height: 52px; }
+  .blog > main > .blog-posts > li > span { grid-area: 2 / 1; text-align: start; line-height: 1.2; }
+}
+
+/* A centered article masthead and equal inner gutters. */
+.post > main {
+  --reading-inset: clamp(1.1rem, 5.35vw, 2.875rem);
+  padding: clamp(1.85rem, 5.1vw, 3.15rem) var(--reading-inset)
+    clamp(1.65rem, 4.8vw, 2.7rem);
+  font-size: clamp(1rem, .965rem + .15vw, 1.0625rem);
+  line-height: 1.88;
+  text-align: start;
+  word-break: normal;
+}
+
+.post > main > h1:first-child {
+  max-inline-size: 29rem;
+  margin: 0 auto .65rem;
+  font-size: clamp(1.39rem, 1.18rem + 1.04vw, 2rem);
+  font-weight: 650;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.post > main > p:not(:where(.tags)) { margin-block-end: 1.08em; }
+
+.post > main > h1 + p:has(time) {
+  margin: 0 0 clamp(1.75rem, 1.25rem + 2.2vw, 2.75rem);
+  line-height: 1.35;
+  text-align: center;
+}
+
+.post > main > h1 + p:has(time) time { letter-spacing: .025em; }
+
+.post > main :is(h2, h3, h4) {
+  margin-block: 1.72em .53em;
+  font-weight: 650;
+  line-height: 1.48;
+  text-wrap: pretty;
+}
+
+.post > main h2 { font-size: clamp(1.16rem, 1.055rem + .46vw, 1.3rem); }
+.post > main h3 { font-size: 1.08rem; }
+.post > main > h1 + p:has(time) + :is(h2, h3) { margin-block-start: 0; }
+
+.post > main :is(ul, ol) {
+  margin-block: 0 1.18em;
+  padding-inline-start: 1.4em;
+}
+
+.post > main li + li { margin-block-start: .32em; }
+.post > main li > :is(ul, ol) { margin-block: .32em .16em; }
+.post > main blockquote { padding: .18em 1.05em; }
+
+.post > main :is(figure img, figure video, p > img:only-child, p > a:only-child > img:only-child) {
+  display: block;
+  margin-inline: auto;
+}
+
+/* On wide screens, the existing # sits in the gutter so headings share the text edge. */
+@media (min-width: 44rem) {
+  .post > main :is(h2, h3) { position: relative; }
+  .post > main :is(h2, h3)::before {
+    position: absolute;
+    inset-inline-end: 100%;
+    inset-block-start: .12em;
+    margin-inline-end: .55em;
+  }
+}
+
+/* Paragraph wrapping and viewport spacing */
+main p { text-wrap: wrap; }
+
+body > header {
+  margin-block-start: clamp(2.25rem, min(8.85vw, 8vh), 5.25rem);
+}
+
+body > header .title {
+  margin-block-end: clamp(1.15rem, min(4.1vw, 4.2vh), 2.5rem);
+}
+
+:is(#searchInput, input[type="text"], input[type="search"],
+    input[type="email"], select, textarea) {
+  font-size: 1rem;
+}
+
+@media (max-width: 36rem) {
+  :root {
+    --edge: clamp(.625rem, 3.1vw, .875rem);
+  }
+
+  body > main {
+    padding-inline: clamp(.8rem, 3.7vw, 1.3rem);
+  }
+
+  .post > main {
+    --reading-inset: clamp(.85rem, 4vw, 1.45rem);
+    padding-inline: var(--reading-inset);
+    padding-block-start: 1.55rem;
+    line-height: 1.75;
+  }
+
+  .post > main > p:not(:where(.tags)) {
+    margin-block-end: .94em;
+  }
+
+  .post > main > h1 + p:has(time) {
+    margin-block-end: 1.5rem;
+  }
+
+  .post > main :is(ul, ol) {
+    padding-inline-start: 1.22em;
+  }
+
+  #friend-links > p {
+    line-height: 1.68;
+    margin-block-end: .88em;
+  }
+
+  #friend-links > p > a:first-child {
+    font-weight: 600;
+  }
+
+  .moments-page #moments-gallery .moments-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

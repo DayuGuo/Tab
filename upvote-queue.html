@@ -1,0 +1,103 @@
+<style id="tab-upvote-queue-style">
+.post #upvote-form .upvote-button[data-tab-vote="Retry"]:not(:disabled, .upvoted)::after {
+  content: attr(data-tab-vote);
+}
+.post #upvote-form .upvote-button[data-tab-vote="pending"] {
+  cursor: progress;
+}
+.post #upvote-form .upvote-button[data-tab-vote="pending"]::before {
+  background-color: var(--soft, #dedfdd);
+}
+.tab-vote-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+</style>
+<script id="tab-upvote-queue">
+(() => {
+  const form = document.querySelector(".post #upvote-form");
+  const button = form?.querySelector(".upvote-button");
+  const cooldown = 3000;
+  const timeout = 15000;
+
+  // Read Bear's readiness timestamp. Bear still handles the actual vote.
+  function readyAt() {
+    try {
+      return typeof upvoteTokenAt === "number" ? upvoteTokenAt : null;
+    } catch {
+      return null;
+    }
+  }
+
+  if (!button || typeof form.requestSubmit !== "function" || readyAt() === null) return;
+
+  const status = document.createElement("span");
+  status.className = "tab-vote-status";
+  status.setAttribute("role", "status");
+  form.after(status);
+  let queuedAt = null;
+  let timer;
+
+  function clear() {
+    clearTimeout(timer);
+    queuedAt = null;
+    delete button.dataset.tabVote;
+    status.textContent = "";
+  }
+
+  function retry() {
+    clear();
+    button.dataset.tabVote = "Retry";
+    status.textContent = "Could not submit your vote. Try again.";
+  }
+
+  function submitWhenReady() {
+    if (queuedAt === null) return;
+    if (!form.isConnected || button.form !== form || button.disabled) {
+      clear();
+      return;
+    }
+    const stamp = readyAt();
+    if (stamp === null || performance.now() - queuedAt >= timeout) {
+      retry();
+      return;
+    }
+    if (!Number.isFinite(stamp)) {
+      timer = setTimeout(submitWhenReady, 100);
+      return;
+    }
+    const remaining = stamp + cooldown - Date.now();
+    if (remaining > 0) {
+      timer = setTimeout(submitWhenReady, remaining + 1);
+      return;
+    }
+
+    clear();
+    form.requestSubmit(button);
+    if (!button.disabled) retry();
+  }
+
+  button.addEventListener("click", event => {
+    if (!event.isTrusted || event.defaultPrevented || button.disabled) return;
+    if (queuedAt !== null) {
+      event.preventDefault();
+      return;
+    }
+    const stamp = readyAt();
+    if (stamp === null) return;
+    delete button.dataset.tabVote;
+    if (Date.now() - stamp >= cooldown) return;
+
+    event.preventDefault();
+    queuedAt = performance.now();
+    button.dataset.tabVote = "pending";
+    status.textContent = "Submitting vote.";
+    submitWhenReady();
+  });
+  window.addEventListener("pagehide", clear);
+})();
+</script>
